@@ -4,6 +4,7 @@ package main
 import (
 	"bytes"
 	"crypto/rand"
+	"crypto/subtle"
 	"database/sql"
 	_ "embed"
 	"html/template"
@@ -78,21 +79,44 @@ func main() {
 	}
 	a := &app{db, strings.TrimRight(env("QR_BASE_URL", "http://localhost:8080"), "/")}
 
+		password := os.Getenv("QR_PASSWORD")
+	if password == "" {
+		slog.Error("QR_PASSWORD is not set")
+		os.Exit(1)
+	}
+
 	r := chi.NewRouter()
 	r.Get("/r/{slug}", a.redirect) // public
-	r.Get("/", a.index)            // everything else: protect in the proxy
-	r.Get("/qr/{slug}.png", a.image)
-	r.Post("/codes", a.create)
-	r.Post("/codes/{slug}", a.update)
-	r.Post("/codes/{slug}/delete", a.remove)
+	r.Group(func(r chi.Router) {   // password protected
+		r.Use(requirePassword(password))
+		r.Get("/", a.index)
+		r.Get("/qr/{slug}.png", a.image)
+		r.Post("/codes", a.create)
+		r.Post("/codes/{slug}", a.update)
+		r.Post("/codes/{slug}/delete", a.remove)
+	})
 
 	srv := &http.Server{
-		Addr:              env("QR_ADDR", ":8080"),
+		Addr:              env("QR_ADDR", ":") + env("PORT", "8080"),
 		Handler:           http.NewCrossOriginProtection().Handler(r),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	slog.Info("listening", "addr", srv.Addr, "base", a.base)
 	slog.Error("server stopped", "err", srv.ListenAndServe())
+}
+
+func requirePassword(password string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, given, ok := r.BasicAuth()
+			if !ok || subtle.ConstantTimeCompare([]byte(given), []byte(password)) != 1 {
+				w.Header().Set("WWW-Authenticate", `Basic realm="qrgo", charset="UTF-8"`)
+				http.Error(w, "password required", http.StatusUnauthorized)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 func (a *app) fail(w http.ResponseWriter, err error) {
