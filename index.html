@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui;max-width:46rem;margin:auto;padding:1rem}
+input{padding:.4rem;margin:.2rem 0;max-width:100%}
+article{display:flex;flex-wrap:wrap;gap:1rem;border-top:1px solid #8886;padding:1rem 0}
+article>div{flex:1;min-width:16rem;overflow-wrap:anywhere}
+.chart{display:flex;align-items:flex-end;gap:2px;height:60px;border-bottom:1px solid #8886}
+.chart i{flex:1;background:#3b82f6}
+</style>
+<h1>QR codes</h1>
+<form method="post" action="/codes" enctype="multipart/form-data">
+  <input name="name" placeholder="Name" required>
+  <input name="target" type="url" placeholder="https://destination" required>
+  <input name="slug" placeholder="Slug (optional)" pattern="[A-Za-z0-9_\-]{1,40}">
+  <label>Icon <input name="icon" type="file" accept="image/png,image/jpeg"></label>
+  <button>Create</button>
+</form>
+{{range .}}
+<article>
+  <a href="/qr/{{.Slug}}.png" download><img src="/qr/{{.Slug}}.png" width="160" height="160" alt="QR code for {{.Name}}"></a>
+  <div>
+    <h2>{{.Name}}</h2>
+    <p><a href="{{.Link}}">{{.Link}}</a><br><b>{{.Total}}</b> scans total, <b>{{.Recent}}</b> in the last 30 days</p>
+    <div class="chart">{{range .Days}}<i style="height:{{.Pct}}%" title="{{.Date}}: {{.Count}}"></i>{{end}}</div>
+    <form method="post" action="/codes/{{.Slug}}">
+      <input name="target" type="url" value="{{.Target}}" size="32" required> <button>Change URL</button>
+    </form>
+    <form method="post" action="/codes/{{.Slug}}/delete" onsubmit="return confirm('Delete this code and its statistics? Printed copies stop working.')">
+      <button>Delete</button>
+    </form>
+  </div>
+</article>
+{{else}}<p>No codes yet.</p>{{end}}
