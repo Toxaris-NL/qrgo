@@ -97,7 +97,7 @@ func main() {
 	})
 
 	srv := &http.Server{
-		Addr:              env("QR_ADDR", ":") + env("PORT", "8080"),
+		Addr:              env("QR_ADDR", ":") + env("QR_PORT", "8080"),
 		Handler:           http.NewCrossOriginProtection().Handler(r),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
