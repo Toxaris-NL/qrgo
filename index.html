@@ -24,6 +24,7 @@ article>div{flex:1;min-width:16rem;overflow-wrap:anywhere}
   <div>
     <h2>{{.Name}}</h2>
     <p><a href="{{.Link}}">{{.Link}}</a><br><b>{{.Total}}</b> scans total, <b>{{.Recent}}</b> in the last 30 days</p>
+    <p><a href="/stats/{{.Slug}}">Detailed statistics</a></p>
     <div class="chart">{{range .Days}}<i style="height:{{.Pct}}%" title="{{.Date}}: {{.Count}}"></i>{{end}}</div>
     <form method="post" action="/codes/{{.Slug}}">
       <input name="target" type="url" value="{{.Target}}" size="32" required> <button>Change URL</button>

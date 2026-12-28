@@ -90,6 +90,7 @@ func main() {
 	r.Group(func(r chi.Router) {   // password protected
 		r.Use(requirePassword(password))
 		r.Get("/", a.index)
+		r.Get("/stats/{slug}", a.statsView)
 		r.Get("/qr/{slug}.png", a.image)
 		r.Post("/codes", a.create)
 		r.Post("/codes/{slug}", a.update)

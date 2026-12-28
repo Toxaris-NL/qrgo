@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scans: {{.Name}}</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:system-ui;max-width:46rem;margin:auto;padding:1rem}
+input,select,button{padding:.4rem;margin:.2rem}
+.chart{display:flex;align-items:flex-end;gap:1px;height:220px;border-bottom:1px solid #8886}
+.chart i{flex:1;background:#3b82f6}
+.ends{display:flex;justify-content:space-between;font-size:.8rem}
+</style>
+<p><a href="/">&larr; All codes</a></p>
+<h1>{{.Name}}</h1>
+<form>
+  <label>From <input type="date" name="from" value="{{.From}}"></label>
+  <label>To <input type="date" name="to" value="{{.To}}"></label>
+  <select name="by">
+    <option value="day"{{if eq .By "day"}} selected{{end}}>Per day</option>
+    <option value="month"{{if eq .By "month"}} selected{{end}}>Per month</option>
+    <option value="hour"{{if eq .By "hour"}} selected{{end}}>Per hour of the day</option>
+  </select>
+  <button>Show</button>
+</form>
+<p><b>{{.Total}}</b> scans in this period, highest bar: {{.Max}}</p>
+<div class="chart">{{range .Bars}}<i style="height:{{.Pct}}%" title="{{.Label}}: {{.Count}}"></i>{{end}}</div>
+<div class="ends"><span>{{(index .Bars 0).Label}}</span><span>{{.Last}}</span></div>
+<h2>Latest scans</h2>
+<ul>{{range .Recent}}<li>{{.}}</li>{{else}}<li>None in this period.</li>{{end}}</ul>
